@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "HEIC to JPG — Fast & Private Converter",
+  "short_name": "HEIC to JPG",
+  "version": "1.0.0",
+  "description": "Convert Apple HEIC photos to JPG instantly. 100% private — files never leave your browser. Powered by WebAssembly.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "HEIC to JPG Converter",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": ["downloads"],
+  "web_accessible_resources": [
+    {
+      "resources": ["wasm/heic_converter.wasm", "wasm/heic_converter.js"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

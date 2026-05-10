@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HEIC to JPG</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script>
+      (function(){
+        try {
+          var saved = localStorage.getItem('h2j.theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+        } catch(e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <main class="app" id="app">
+      <div class="bg-orb bg-orb--coral" aria-hidden="true"></div>
+      <div class="bg-orb bg-orb--cyan" aria-hidden="true"></div>
+
+      <header class="header">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <circle cx="9" cy="9" r="1.4" fill="currentColor"/>
+              <path d="m21 15-4.5-4.5L8 19"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>HEIC<span class="arrow">→</span>JPG</h1>
+            <p>Fast · Private · On-device</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="badge" title="Conversion happens locally">
+            <span class="badge-dot" aria-hidden="true"></span>
+            Local
+          </span>
+          <button class="icon-btn-square" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">
+            <svg class="moon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+            <svg class="sun" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- View 1: Empty / drop view -->
+        <section class="empty-view" id="emptyView">
+          <div class="hero">
+            <h2>Convert HEIC to JPG <span class="highlight">instantly</span></h2>
+            <p>Drop your photos. We do the rest — locally.</p>
+          </div>
+
+          <section class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose HEIC files or drop them here">
+            <div class="dz-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/>
+              </svg>
+            </div>
+            <p class="dz-title">Drop HEIC files here</p>
+            <p class="dz-sub">or click to browse</p>
+            <div class="dz-formats">
+              <span class="format-tag">.heic</span>
+              <span class="format-tag">.heif</span>
+              <span class="format-tag">batch</span>
+            </div>
+            <input type="file" id="fileInput" accept=".heic,.heif,image/heic,image/heif" multiple hidden />
+          </section>
+
+          <section class="controls">
+            <div class="control-label">
+              <span>Output Quality</span>
+              <span class="quality-num" id="qualityNum">95</span>
+            </div>
+            <div class="mode-selector" role="group" aria-label="Quality mode">
+              <button class="mode-btn" type="button" data-mode="balanced" data-quality="85">
+                <span class="mode-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
+                </span>
+                <span class="mode-text">
+                  <span class="mode-label">Balanced</span>
+                  <span class="mode-desc">Smaller files</span>
+                </span>
+              </button>
+              <button class="mode-btn active" type="button" data-mode="maximum" data-quality="95">
+                <span class="mode-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7Z"/></svg>
+                </span>
+                <span class="mode-text">
+                  <span class="mode-label">Maximum</span>
+                  <span class="mode-desc">Best quality</span>
+                </span>
+              </button>
+            </div>
+          </section>
+        </section>
+
+        <!-- View 2: File queue -->
+        <section class="queue-wrap" id="queueWrap" hidden>
+          <div class="queue-head">
+            <div>
+              <h2><span class="count" id="queueCount">0</span><span id="queueLabel">files</span></h2>
+              <p id="queueSub">Ready to convert</p>
+            </div>
+            <button class="text-btn" id="clearBtn">Clear all</button>
+          </div>
+          <ul class="filelist" id="filelist"></ul>
+
+          <div class="actions">
+            <button class="btn btn-secondary" id="addMoreBtn">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              Add more
+            </button>
+            <button class="btn btn-primary" id="downloadAllBtn" disabled>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m6 10 6 6 6-6"/><path d="M4 20h16"/></svg>
+              <span id="downloadAllText">Download all</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span>Files never leave your device</span>
+      </footer>
+    </main>
+
+    <template id="fileItemTpl">
+      <li class="file-item" data-status="queued">
+        <div class="file-thumb" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        </div>
+        <div class="file-info">
+          <p class="file-name" title=""></p>
+          <p class="file-meta"></p>
+          <div class="progress" hidden><div class="progress-bar"></div></div>
+        </div>
+        <div class="file-action">
+          <button class="icon-btn download-btn" hidden title="Download JPG" aria-label="Download JPG">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m6 10 6 6 6-6"/><path d="M4 20h16"/></svg>
+          </button>
+          <button class="icon-btn remove-btn" title="Remove" aria-label="Remove">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </li>
+    </template>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
